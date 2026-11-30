@@ -1,10 +1,10 @@
 from parsers.banks.current_bank import CurrentBankParser
+from parsers.banks.secondary_bank import SecondaryBankParser
 from extraction.pdf_extractor import ExtractedDocument
 from parsers.base import BaseParser
 
 
 class ParserRegistry:
-
     def __init__(
         self,
         parsers: list[BaseParser] | None = None,
@@ -13,6 +13,7 @@ class ParserRegistry:
         if parsers is not None
         else [
             CurrentBankParser(),
+            SecondaryBankParser(),
         ])
 
     def register(
@@ -21,13 +22,20 @@ class ParserRegistry:
     ) -> None:
         self.parsers.append(parser)
 
+
     def select(
         self,
         document: ExtractedDocument,
     ) -> BaseParser:
-
         for parser in self.parsers:
-            if parser.can_parse(document):
+            result = parser.can_parse(document)
+
+            print(
+                f"{parser.__class__.__name__} : {result}"
+            )
+
+            if result:
+                print(f"Parser sélectionné : {parser.__class__.__name__}")
                 return parser
 
         raise ValueError(

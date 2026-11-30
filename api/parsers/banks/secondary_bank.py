@@ -67,6 +67,9 @@ class SecondaryBankParser:
                 SECONDARY_BANK_LAYOUT.operation,
             )
 
+            if not operation.strip():
+                continue
+
             debit = parse_amount_cents(
                 get_zone_text(line, SECONDARY_BANK_LAYOUT.debit)
             )
@@ -74,6 +77,9 @@ class SecondaryBankParser:
             credit = parse_amount_cents(
                 get_zone_text(line, SECONDARY_BANK_LAYOUT.credit)
             )
+
+            if debit is None and credit is None:
+                continue
 
             transaction = Transaction(
                 date=operation_date,
@@ -95,18 +101,21 @@ class SecondaryBankParser:
         words: list[ExtractedWord],
     ) -> tuple[str | None, str | None]:
 
-        dates = []
+        operation_date = None
+        value_date = None
 
         for word in words:
             text = word.text.strip()
 
-            if re.fullmatch(r"\d{2}/\d{2}/\d{4}", text):
-                dates.append(text)
+            if not re.fullmatch(r"\d{2}/\d{2}/\d{4}", text):
+                continue
 
-        if not dates:
-            return None, None
+            x = word.x0
 
-        operation_date = dates[0]
-        value_date = dates[1] if len(dates) > 1 else dates[0]
+            if 46 <= x < 88:
+                operation_date = text
+
+            elif 375 <= x < 417:
+                value_date = text
 
         return operation_date, value_date
