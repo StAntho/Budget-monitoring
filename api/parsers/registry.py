@@ -1,5 +1,6 @@
 from parsers.banks.current_bank import CurrentBankParser
 from parsers.banks.secondary_bank import SecondaryBankParser
+from parsers.banks.old_bank import OldBankParser
 from extraction.pdf_extractor import ExtractedDocument
 from parsers.base import BaseParser
 
@@ -14,6 +15,7 @@ class ParserRegistry:
         else [
             CurrentBankParser(),
             SecondaryBankParser(),
+            OldBankParser(),
         ])
 
     def register(
