@@ -6,8 +6,10 @@ from dotenv import load_dotenv
 from embedding.embedder import embedding
 from core.vector_store import Qdrant_vs
 from pathlib import Path
+import logging
 
 load_dotenv()
+logger = logging.getLogger(__name__)
 
 EMBEDDING_MODEL_NAME_ST = os.getenv('ST_EMBEDDING_MODEL')
 
@@ -20,19 +22,23 @@ class ImporterService:
         self.qdrant = qdrant
 
     def process(self, payload):
-        docs = json_to_docs(payload)
-        print("✅ Tous les documents sont bien créés")
+        try:
+            docs = json_to_docs(payload)
+            print("✅ Tous les documents sont bien créés")
 
-        chunks = chunk_for_doc(docs)
-        print("✅ Chunks fait")
+            chunks = chunk_for_doc(docs)
+            print("✅ Chunks fait")
 
-        vectorstore = self.qdrant.create_vectorestore(
-            collection_name="test_embedding"
-        )
+            vectorstore = self.qdrant.create_vectorestore(
+                collection_name="test_embedding"
+            )
 
-        add_docs = self.qdrant.add_documents(
-            vectorstore,
-            chunks
-        )
+            add_docs = self.qdrant.add_documents(
+                vectorstore,
+                chunks
+            )
 
-        return add_docs
+            return add_docs
+        except Exception:
+            logger.exception("Erreur pendant l'importation des documents")
+            raise
