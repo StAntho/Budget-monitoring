@@ -47,38 +47,46 @@ st.caption(
     f"{filtered_df.height:,} transactions correspondant aux filtres."
 )
 
+tab_global, tab_epargne = st.tabs(["Suivi global", "Suivi épargnes"])
 
-kpis = calculate_kpis(filtered_df)
-render_kpis(kpis)
-st.divider()
-
-
-st.subheader("Évolution financière")
-col1, col2 = st.columns(2)
-with col1:
-    render_monthly_expenses(filtered_df)
-with col2:
-    render_income_vs_expenses(filtered_df)
-st.divider()
+with tab_global:
+    kpis = calculate_kpis(filtered_df)
+    render_kpis(kpis)
+    st.divider()
 
 
-st.subheader("Analyse des dépenses")
-col1, col2 = st.columns(2)
-with col1:
-    render_expenses_by_category(filtered_df)
-with col2:
-    render_expenses_by_person(filtered_df)
-render_monthly_category(filtered_df)
-st.divider()
+    st.subheader("Évolution financière")
+    col1, col2 = st.columns(2)
+    with col1:
+        render_monthly_expenses(filtered_df)
+    with col2:
+        render_income_vs_expenses(filtered_df)
+    st.divider()
 
 
-st.subheader("Analyse par personne et catégorie")
-render_person_category_heatmap(filtered_df)
-st.divider()
+    st.subheader("Analyse des dépenses")
+    col1, col2 = st.columns(2)
+    with col1:
+        render_expenses_by_category(filtered_df)
+    with col2:
+        render_expenses_by_person(filtered_df)
+    render_monthly_category(filtered_df)
+    st.divider()
 
-st.subheader("Détail des transactions")
-st.dataframe(
-    filtered_df.sort("date_valeur", descending=True),
-    use_container_width=True,
-    hide_index=True
-)
+
+    st.subheader("Analyse par personne et catégorie")
+    render_person_category_heatmap(filtered_df)
+    st.divider()
+
+    st.subheader("Détail des transactions")
+    st.dataframe(
+        filtered_df.sort("date_valeur", descending=True),
+        use_container_width=True,
+        hide_index=True
+    )
+
+
+with tab_epargne:
+    kpis = calculate_kpis(filtered_df)
+    render_kpis(kpis)
+    st.divider()
