@@ -87,6 +87,5 @@ with tab_global:
 
 
 with tab_epargne:
-    kpis = calculate_kpis(filtered_df)
-    render_kpis(kpis)
+    savings_kpis = render_savings_kpis(filtered_df)
     st.divider()

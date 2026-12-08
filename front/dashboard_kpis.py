@@ -1,5 +1,6 @@
 import polars as pl
 import streamlit as st
+from dashboard_saving import calculate_net_savings, calculate_savings_by_person
 
 
 def calculate_kpis(df: pl.DataFrame) -> dict:
@@ -113,3 +114,34 @@ def render_kpis(kpis: dict):
         "Nombre de transactions",
         kpis["nb_transactions"]
     )
+
+
+def render_savings_kpis(df: pl.DataFrame):
+    stats = calculate_net_savings(df)
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "💰 Épargne",
+        f"{stats['epargne']:,.2f} €"
+    )
+
+    col2.metric(
+        "📤 Désépargne",
+        f"{stats['desepargne']:,.2f} €"
+    )
+
+    col3.metric(
+        "📈 Épargne nette",
+        f"{stats['epargne_nette']:,.2f} €"
+    )
+
+    by_person = calculate_savings_by_person(df)
+
+    if not by_person.is_empty():
+        best = by_person.row(0, named=True)
+
+        st.success(
+            f"🏆 Meilleur épargnant : "
+            f"{best['personne']} "
+            f"({best['epargne_nette']:,.2f} €)"
+        )
