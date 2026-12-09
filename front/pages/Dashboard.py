@@ -89,3 +89,15 @@ with tab_global:
 with tab_epargne:
     savings_kpis = render_savings_kpis(filtered_df)
     st.divider()
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        render_savings_evolution(filtered_df)
+
+    with col2:
+        render_savings_by_person(filtered_df)
+
+    st.divider()
+
+    render_cumulative_savings(filtered_df)

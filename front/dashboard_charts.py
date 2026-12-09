@@ -1,6 +1,7 @@
 import polars as pl
 import plotly.express as px
 import streamlit as st
+from dashboard_saving import *
 
 
 def get_monthly_summary(df: pl.DataFrame):
@@ -166,3 +167,91 @@ def render_person_category_heatmap(df: pl.DataFrame):
         fig,
         use_container_width=True
     )
+
+
+def render_savings_evolution(df: pl.DataFrame):
+    monthly = calculate_monthly_savings(df)
+
+    if monthly.is_empty():
+        st.info("Aucune donnée d'épargne disponible.")
+        return
+
+    chart_df = monthly.to_pandas()
+
+    fig = px.line(
+        chart_df,
+        x="mois",
+        y=["epargne", "desepargne"],
+        markers=True,
+        title="Évolution mensuelle de l'épargne"
+    )
+
+    fig.update_layout(
+        template="plotly_white",
+        xaxis_title="Mois",
+        yaxis_title="Montant (€)",
+        legend_title="Mouvement"
+    )
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True
+    )
+
+
+def render_savings_by_person(df: pl.DataFrame):
+    result = calculate_savings_by_person(df)
+
+    if result.is_empty():
+        st.info("Aucune donnée disponible.")
+        return
+
+    fig = px.bar(
+        result.to_pandas(),
+        x="personne",
+        y="epargne_nette",
+        color="personne",
+        title="Épargne nette par personne",
+        text_auto=".2f"
+    )
+
+    fig.update_layout(
+        template="plotly_white",
+        xaxis_title="Personne",
+        yaxis_title="Épargne nette (€)"
+    )
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True
+    )
+
+
+def render_cumulative_savings(df: pl.DataFrame):
+    cumulative = calculate_cumulative_savings(df)
+
+    if cumulative.is_empty():
+        st.info("Aucune donnée disponible.")
+        return
+
+    fig = px.line(
+        cumulative.to_pandas(),
+        x="mois",
+        y="epargne_cumulee",
+        color="personne",
+        markers=True,
+        title="Évolution cumulée de l'épargne"
+    )
+
+    fig.update_layout(
+        template="plotly_white",
+        xaxis_title="Mois",
+        yaxis_title="Épargne cumulée (€)",
+        hovermode="x unified"
+    )
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True
+    )
+
