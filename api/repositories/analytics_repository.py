@@ -44,24 +44,21 @@ class AnalyticsRepository:
                 "personnes": result[5]
             }
 
-    @staticmethod
-    def get_all_transactions() -> pl.DataFrame:
-        connection = AnalyticsRepository.get_data_connection()
+    def get_all_transactions():
+        with get_connection() as conect:
+            result = conect.execute("""
+                SELECT *
+                FROM transactions
+            """)
 
-        query = """
-            SELECT
-                date_valeur AS date,
-                who,
-                categorie,
-                debit_cents AS debit,
-                credit_cents AS credit,
-            FROM transactions
-        """
+            columns = [desc[0] for desc in result.description]
+            rows = result.fetchall()
 
-        return pl.read_database(
-            query=query,
-            connection=connection["connection"]
-        )
+            return pl.DataFrame(
+                rows,
+                schema=columns,
+                orient="row"
+            )
 
     def get_monthly_expenses_by_category():
         with get_connection() as conect:
